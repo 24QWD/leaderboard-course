@@ -57,6 +57,7 @@ function getAuthErrorMessage(error) {
     'auth/weak-password': 'Пароль должен быть не короче 6 символов.',
     'auth/too-many-requests': 'Слишком много попыток. Попробуйте позже.',
     'auth/network-request-failed': 'Нет связи с Firebase. Проверьте интернет.',
+    'auth/unauthorized-domain': 'Домен сайта не добавлен в Firebase → Authentication → Authorized domains.',
     'auth/operation-not-allowed': 'Вход по email и паролю отключён в Firebase. Включите его в Authentication → Sign-in method.',
     'auth/configuration-not-found': 'В Firebase не включён вход по email и паролю. Включите его в Authentication → Sign-in method.',
   };

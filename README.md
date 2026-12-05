@@ -2,6 +2,9 @@
 
 Курсовой проект: веб-приложение с таблицей рекордов, сортировкой, поиском и админ-панелью.
 
+- Сайт: https://leaderboard-course.vercel.app
+- Репозиторий: https://github.com/24QWD/leaderboard-course
+
 ## Стек
 
 - HTML5

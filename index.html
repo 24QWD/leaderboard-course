@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Рейтинг игроков: Европа</title>
+  <!-- Иконка вкладки: файл favicon.svg. Убирает ошибку 404 в консоли -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ================= ШАПКА СТРАНИЦЫ ================= -->
+  <header class="page-header">
+    <div class="page-header__top">
+      <!-- H1: название рейтинга. Меняется здесь, в одном месте -->
+      <h1 class="page-header__title">Рейтинг игроков: Европа</h1>
+
+      <!-- Блок входа: текст пользователя и кнопки «Войти» / «Выйти» -->
+      <div class="page-header__auth">
+        <span class="page-header__auth-text" id="authText">Проверка входа…</span>
+        <!-- Ссылка «Войти»: id="authLink". Ведёт на страницу admin.html -->
+        <a class="page-header__auth-link" id="authLink" href="admin.html" hidden>Войти</a>
+        <!-- Кнопка «Выйти»: id="authLogout". Завершает сеанс Firebase -->
+        <button class="page-header__auth-link" id="authLogout" type="button" hidden>Выйти</button>
+      </div>
+    </div>
+
+    <!-- Описание: краткая статистика под заголовком -->
+    <p class="page-header__description">
+      Европа: первое место у <strong>kad1mcs</strong> с 5 712 ELO.
+      Игроков в рейтинге: 1 000 000, из них на 10 уровне: 23%.
+      Топ-100 — высший дивизион; для места 100 сейчас нужно 3 663 ELO.
+    </p>
+
+    <!-- Мета-информация: мелкий серый текст -->
+    <p class="page-header__meta">
+      Источник: данные рейтинга · ELO обновлено 59 мин. назад · Показатели за последние 30 дней
+    </p>
+  </header>
+
+  <main>
+    <!-- ================= БЛОК ТАБЛИЦЫ ================= -->
+    <section class="leaderboard" aria-labelledby="tableTitle">
+
+      <!-- Верхняя панель: заголовок, счётчик мест и кнопка сворачивания -->
+      <div class="leaderboard__toolbar">
+        <h2 class="leaderboard__title" id="tableTitle">Таблица</h2>
+
+        <div class="leaderboard__controls">
+          <!-- Счётчик мест: id="placesCount". Обновляется при сворачивании и поиске -->
+          <span class="leaderboard__count" id="placesCount" aria-live="polite">Места 1–10 из 1 000 000</span>
+
+          <!-- Кнопка «Добавить игрока»: id="addPlayer". Видна только администратору -->
+          <button class="leaderboard__add" id="addPlayer" type="button" hidden>Добавить игрока</button>
+
+          <!-- Кнопка «Показать всех»: id="toggleRows". Переключает 10 ↔ 100 строк -->
+          <button class="leaderboard__toggle" id="toggleRows" type="button"
+                  aria-expanded="false" aria-controls="playersTable">
+            <span id="toggleLabel">Показать всех</span>
+            <svg class="leaderboard__toggle-icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Поиск: id="playerSearch". Фильтрует строки по нику -->
+      <label class="search" for="playerSearch">
+        <svg class="search__icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10.5 10.5L14 14" fill="none" stroke="currentColor"
+                stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <input class="search__input" id="playerSearch" type="search"
+               placeholder="Поиск по нику" autocomplete="off">
+      </label>
+
+      <!-- Таблица: id="playersTable". thead — заголовки, tbody — игроки -->
+      <div class="table-wrap">
+        <table class="players" id="playersTable">
+          <!-- Фиксирую ширину колонок, чтобы цифры стояли ровно -->
+          <colgroup>
+            <col class="col-rank">
+            <col class="col-player">
+            <col class="col-elo">
+            <col class="col-matches">
+            <col class="col-winrate">
+            <col class="col-rating">
+          </colgroup>
+
+          <thead>
+            <!-- Первая строка заголовков: общие группы колонок -->
+            <tr class="players__head-group">
+              <th scope="col"></th>
+              <th scope="col"></th>
+              <th scope="col"></th>
+              <th scope="colgroup" colspan="3" class="players__group-title">Основное</th>
+            </tr>
+
+            <!-- Вторая строка: конкретные колонки. Клик по кнопке сортирует таблицу -->
+            <tr class="players__head">
+              <th scope="col" class="players__rank">#</th>
+              <th scope="col" class="players__player">Игрок</th>
+              <th scope="col" class="players__elo" aria-sort="descending">
+                <button class="sort-button" type="button" data-sort="elo">
+                  ELO <span class="sort-button__icon" aria-hidden="true">↓</span>
+                </button>
+              </th>
+              <th scope="col" class="players__matches" aria-sort="none">
+                <button class="sort-button" type="button" data-sort="matches">
+                  Матчи <span class="sort-button__icon" aria-hidden="true">↕</span>
+                </button>
+              </th>
+              <th scope="col" class="players__winrate" aria-sort="none">
+                <button class="sort-button" type="button" data-sort="winrate">
+                  Винрейт <span class="sort-button__icon" aria-hidden="true">↕</span>
+                </button>
+              </th>
+              <th scope="col" class="players__rating" aria-sort="none">
+                <button class="sort-button" type="button" data-sort="rating">
+                  Рейтинг <span class="sort-button__icon" aria-hidden="true">↕</span>
+                </button>
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <!-- Строки игроков добавляет JavaScript из js/app.js -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= ПОДВАЛ ================= -->
+  <footer class="page-footer">
+    <p>Данные носят демонстрационный характер. Рейтинг обновляется раз в 30 дней.</p>
+  </footer>
+
+  <!-- ================= ОКНО ДОБАВЛЕНИЯ И РЕДАКТИРОВАНИЯ ================= -->
+  <!-- Диалог #playerDialog: открывается кнопкой «Добавить игрока» или кликом по строке -->
+  <dialog class="dialog" id="playerDialog" aria-labelledby="dialogTitle">
+    <form class="dialog__form" id="playerForm" novalidate>
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="dialogTitle">Добавить игрока</h2>
+        <button class="dialog__close" id="closeDialog" type="button" aria-label="Закрыть окно">×</button>
+      </div>
+
+      <!-- Скрытое поле: id="playerId". Пустое при добавлении, id игрока при редактировании -->
+      <input id="playerId" type="hidden">
+
+      <div class="dialog__field">
+        <label for="nicknameInput">Ник</label>
+        <input id="nicknameInput" name="nickname" type="text" maxlength="16"
+               autocomplete="off" required>
+      </div>
+
+      <div class="dialog__grid">
+        <div class="dialog__field">
+          <label for="eloInput">ELO</label>
+          <input id="eloInput" name="elo" type="number" min="0" max="10000" step="1" required>
+        </div>
+        <div class="dialog__field">
+          <label for="matchesInput">Матчи</label>
+          <input id="matchesInput" name="matches" type="number" min="0" max="100000" step="1" required>
+        </div>
+        <div class="dialog__field">
+          <label for="winrateInput">Винрейт, %</label>
+          <input id="winrateInput" name="winrate" type="number" min="0" max="100" step="1" required>
+        </div>
+        <div class="dialog__field">
+          <label for="ratingInput">Рейтинг</label>
+          <input id="ratingInput" name="rating" type="number" min="0" max="10" step="0.01" required>
+        </div>
+      </div>
+
+      <!-- Сообщение об ошибке: id="formError". Показываю текст проверки формы -->
+      <p class="dialog__error" id="formError" role="alert"></p>
+
+      <div class="dialog__actions">
+        <!-- Кнопка «Удалить»: id="deletePlayer". Видна только при редактировании -->
+        <button class="button button--danger" id="deletePlayer" type="button" hidden>Удалить</button>
+        <button class="button button--ghost" id="cancelDialog" type="button">Отмена</button>
+        <button class="button button--primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ================= ПОДКЛЮЧЕНИЕ СКРИПТОВ ================= -->
+  <!-- Firebase SDK (compat): приложение, авторизация и Firestore -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <!-- firebase.js: конфигурация проекта и подключение к Firestore -->
+  <script src="js/firebase.js"></script>
+  <!-- auth.js: проверка входа и загрузка роли из коллекции users -->
+  <script src="js/auth.js"></script>
+  <!-- data.js: массив demoPlayers из 100 игроков для первого заполнения базы -->
+  <script src="js/data.js"></script>
+  <!-- app.js: рендер, сортировка, поиск и CRUD через Firestore -->
+  <script src="js/app.js"></script>
+
+</body>
+</html>

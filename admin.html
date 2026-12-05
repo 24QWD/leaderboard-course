@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход и управление — Рейтинг игроков</title>
+  <!-- Иконка вкладки: тот же файл, что и на главной -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- Общие стили: переменные, кнопки, тёмная тема -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Стили только для страницы входа -->
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+  <!-- ================= ШАПКА СТРАНИЦЫ ВХОДА ================= -->
+  <header class="admin-header">
+    <!-- Ссылка «К рейтингу»: возвращает на главную страницу -->
+    <a class="admin-header__back" href="index.html">← К рейтингу</a>
+    <h1 class="admin-header__title">Вход и управление</h1>
+    <p class="admin-header__description">
+      Войдите или зарегистрируйтесь. Управление игроками доступно только
+      пользователю с ролью администратора.
+    </p>
+  </header>
+
+  <main class="admin-main">
+
+    <!-- ================= ФОРМА ВХОДА И РЕГИСТРАЦИИ ================= -->
+    <!-- Карточка #authCard: видна, пока пользователь не вошёл -->
+    <section class="admin-card" id="authCard" aria-labelledby="authTitle">
+      <!-- Вкладки: кнопки «Вход» и «Регистрация» переключают режим формы -->
+      <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
+        <button class="auth-tab is-active" id="loginTab" type="button" role="tab"
+                aria-selected="true" data-mode="login">Вход</button>
+        <button class="auth-tab" id="registerTab" type="button" role="tab"
+                aria-selected="false" data-mode="register">Регистрация</button>
+      </div>
+
+      <h2 class="admin-card__title" id="authTitle">Вход</h2>
+
+      <!-- Форма #authForm: email и пароль. При регистрации появляется повтор пароля -->
+      <form class="auth-form" id="authForm" novalidate>
+        <label class="admin-field" for="authEmail">
+          <span>Email</span>
+          <input id="authEmail" type="email" autocomplete="email" required>
+        </label>
+
+        <label class="admin-field" for="authPassword">
+          <span>Пароль</span>
+          <input id="authPassword" type="password" autocomplete="current-password"
+                 minlength="6" required>
+        </label>
+
+        <!-- Поле повтора пароля: id="confirmField". Видно только при регистрации -->
+        <label class="admin-field" id="confirmField" for="authPasswordConfirm" hidden>
+          <span>Повторите пароль</span>
+          <input id="authPasswordConfirm" type="password" autocomplete="new-password"
+                 minlength="6">
+        </label>
+
+        <!-- Сообщения формы: ошибка и успех -->
+        <p class="admin-message admin-message--error" id="authError" role="alert"></p>
+        <p class="admin-message admin-message--success" id="authSuccess" role="status"></p>
+
+        <!-- Кнопка отправки: id="authSubmit". Текст меняется на «Зарегистрироваться» -->
+        <button class="button button--primary auth-form__submit" id="authSubmit"
+                type="submit">Войти</button>
+      </form>
+
+      <p class="admin-hint">
+        Пароль — не короче 6 символов. Email и пароль хранит Firebase Authentication.
+      </p>
+    </section>
+
+    <!-- ================= КАРТОЧКА ВОШЕДШЕГО ПОЛЬЗОВАТЕЛЯ ================= -->
+    <!-- Карточка #accountCard: показывается после входа -->
+    <section class="admin-card" id="accountCard" hidden>
+      <h2 class="admin-card__title">Вы вошли</h2>
+      <p class="account-card__email" id="accountEmail"></p>
+      <p class="account-card__role">Роль: <strong id="accountRole"></strong></p>
+
+      <!-- Пояснение: id="adminNote". Для обычного пользователя — как получить роль -->
+      <p class="admin-message" id="adminNote"></p>
+
+      <div class="account-card__actions">
+        <!-- Ссылка на главную: управление игроками находится там -->
+        <a class="button button--primary" href="index.html">Перейти к таблице</a>
+        <!-- Кнопка «Выйти»: id="logoutButton". Завершает сеанс Firebase -->
+        <button class="button button--ghost" id="logoutButton" type="button">Выйти</button>
+      </div>
+    </section>
+
+    <!-- ================= СПИСОК ПОЛЬЗОВАТЕЛЕЙ ДЛЯ АДМИНА ================= -->
+    <!-- Блок #usersSection: виден только роли admin -->
+    <section class="admin-card" id="usersSection" hidden>
+      <h2 class="admin-card__title">Пользователи</h2>
+      <p class="admin-hint">
+        Администратор может выдавать и снимать права. Себя понизить нельзя,
+        чтобы не потерять доступ к управлению.
+      </p>
+
+      <!-- Сообщение об ошибке загрузки списка пользователей -->
+      <p class="admin-message admin-message--error" id="usersError" role="alert"></p>
+
+      <div class="table-wrap">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th scope="col">Email</th>
+              <th scope="col">Роль</th>
+              <th scope="col">Действие</th>
+            </tr>
+          </thead>
+          <!-- Строки пользователей добавляет js/admin.js -->
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= ПОДВАЛ ================= -->
+  <footer class="admin-footer">
+    <p>Учебный проект. Данные хранятся в Firebase Firestore.</p>
+  </footer>
+
+  <!-- ================= ПОДКЛЮЧЕНИЕ СКРИПТОВ ================= -->
+  <!-- Firebase SDK (compat): приложение, авторизация и Firestore -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <!-- firebase.js: конфигурация проекта и объект db -->
+  <script src="js/firebase.js"></script>
+  <!-- auth.js: проверка входа и загрузка роли из коллекции users -->
+  <script src="js/auth.js"></script>
+  <!-- admin.js: форма входа, регистрация, выход и управление ролями -->
+  <script src="js/admin.js"></script>
+
+</body>
+</html>

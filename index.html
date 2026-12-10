@@ -6,6 +6,10 @@
   <title>Рейтинг игроков: Европа</title>
   <!-- Иконка вкладки: файл favicon.svg. Убирает ошибку 404 в консоли -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- Шрифты: Inter для интерфейса, JetBrains Mono для цифр -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -16,22 +20,43 @@
       <!-- H1: название рейтинга. Меняется здесь, в одном месте -->
       <h1 class="page-header__title">Рейтинг игроков: Европа</h1>
 
-      <!-- Блок входа: текст пользователя и кнопки «Войти» / «Выйти» -->
+      <!-- Блок входа: аватар и ник пользователя, кнопки «Войти» / «Выйти» -->
       <div class="page-header__auth">
-        <span class="page-header__auth-text" id="authText">Проверка входа…</span>
+        <span class="auth-loading" id="authLoading">Проверка входа…</span>
+
+        <!-- Карточка пользователя: круглая заглушка с первой буквой ника -->
+        <div class="auth-user" id="authUser" hidden>
+          <span class="auth-user__avatar" id="authAvatar" aria-hidden="true"></span>
+          <span class="auth-user__name" id="authText"></span>
+          <span class="auth-user__role" id="authRole" hidden></span>
+        </div>
+
         <!-- Ссылка «Войти»: id="authLink". Ведёт на страницу admin.html -->
         <a class="page-header__auth-link" id="authLink" href="admin.html" hidden>Войти</a>
-        <!-- Кнопка «Выйти»: id="authLogout". Завершает сеанс Firebase -->
-        <button class="page-header__auth-link" id="authLogout" type="button" hidden>Выйти</button>
+
+        <!-- Кнопка «Выйти»: id="authLogout". Компактная иконка, не отвлекает от таблицы -->
+        <button class="auth-icon-button" id="authLogout" type="button"
+                aria-label="Выйти" title="Выйти" hidden>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6 2.5H3.75A1.75 1.75 0 0 0 2 4.25v7.5A1.75 1.75 0 0 0 3.75 13.5H6"
+                  stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M10.5 5.5 13 8l-2.5 2.5M13 8H6.25"
+                  stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
       </div>
     </div>
 
-    <!-- Описание: краткая статистика под заголовком -->
-    <p class="page-header__description">
-      Европа: первое место у <strong>kad1mcs</strong> с 5 712 ELO.
-      Игроков в рейтинге: 1 000 000, из них на 10 уровне: 23%.
-      Топ-100 — высший дивизион; для места 100 сейчас нужно 3 663 ELO.
-    </p>
+    <!-- Краткая статистика: разбита на бейджи вместо сплошного текста -->
+    <div class="header-badges" aria-label="Краткая статистика рейтинга">
+      <span class="badge badge--gold">
+        🥇 1-е место: <strong>kad1mcs</strong>
+        <span class="badge__muted">5 712 ELO</span>
+      </span>
+      <span class="badge">👥 Игроков: <strong>1 000 000</strong></span>
+      <span class="badge">📈 10 уровень: <strong>23%</strong></span>
+      <span class="badge">🏆 Топ-100: от <strong>3 663 ELO</strong></span>
+    </div>
 
     <!-- Мета-информация: мелкий серый текст -->
     <p class="page-header__meta">
@@ -83,6 +108,7 @@
           <!-- Фиксирую ширину колонок, чтобы цифры стояли ровно -->
           <colgroup>
             <col class="col-rank">
+            <col class="col-avatar">
             <col class="col-player">
             <col class="col-elo">
             <col class="col-matches">
@@ -96,12 +122,13 @@
               <th scope="col"></th>
               <th scope="col"></th>
               <th scope="col"></th>
-              <th scope="colgroup" colspan="3" class="players__group-title">Основное</th>
+              <th scope="colgroup" colspan="4" class="players__group-title">Основное</th>
             </tr>
 
             <!-- Вторая строка: конкретные колонки. Клик по кнопке сортирует таблицу -->
             <tr class="players__head">
               <th scope="col" class="players__rank">#</th>
+              <th scope="col" class="players__avatar-head"></th>
               <th scope="col" class="players__player">Игрок</th>
               <th scope="col" class="players__elo" aria-sort="descending">
                 <button class="sort-button" type="button" data-sort="elo">

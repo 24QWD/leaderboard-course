@@ -6,6 +6,10 @@
   <title>Вход и управление — Рейтинг игроков</title>
   <!-- Иконка вкладки: тот же файл, что и на главной -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- Шрифты: Inter для интерфейса, JetBrains Mono для цифр -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <!-- Общие стили: переменные, кнопки, тёмная тема -->
   <link rel="stylesheet" href="css/style.css">
   <!-- Стили только для страницы входа -->
@@ -28,7 +32,7 @@
 
     <!-- ================= ФОРМА ВХОДА И РЕГИСТРАЦИИ ================= -->
     <!-- Карточка #authCard: видна, пока пользователь не вошёл -->
-    <section class="admin-card" id="authCard" aria-labelledby="authTitle">
+    <section class="admin-card" id="authCard" aria-label="Вход или регистрация">
       <!-- Вкладки: кнопки «Вход» и «Регистрация» переключают режим формы -->
       <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация">
         <button class="auth-tab is-active" id="loginTab" type="button" role="tab"
@@ -37,8 +41,6 @@
                 aria-selected="false" data-mode="register">Регистрация</button>
       </div>
 
-      <h2 class="admin-card__title" id="authTitle">Вход</h2>
-
       <!-- Форма #authForm: email и пароль. При регистрации появляется повтор пароля -->
       <form class="auth-form" id="authForm" novalidate>
         <label class="admin-field" for="authEmail">
@@ -46,11 +48,30 @@
           <input id="authEmail" type="email" autocomplete="email" required>
         </label>
 
-        <label class="admin-field" for="authPassword">
-          <span>Пароль</span>
-          <input id="authPassword" type="password" autocomplete="current-password"
-                 minlength="6" required>
-        </label>
+        <div class="admin-field">
+          <label for="authPassword">Пароль</label>
+          <div class="admin-field__control">
+            <input id="authPassword" type="password" autocomplete="current-password"
+                   minlength="6" required>
+            <!-- Кнопка «глаз»: переключает видимость пароля -->
+            <button class="password-toggle" id="togglePassword" type="button"
+                    aria-label="Показать пароль" aria-pressed="false">
+              <svg class="password-toggle__show" width="18" height="18" viewBox="0 0 24 24"
+                   fill="none" aria-hidden="true">
+                <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"
+                      stroke="currentColor" stroke-width="1.6"/>
+                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/>
+              </svg>
+              <svg class="password-toggle__hide" width="18" height="18" viewBox="0 0 24 24"
+                   fill="none" aria-hidden="true">
+                <path d="M3 3l18 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-3.2 3.8M6.3 7.4A16.5 16.5 0 0 0 2.5 12S6 18 12 18a10 10 0 0 0 4-.8"
+                      stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" stroke="currentColor" stroke-width="1.6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
 
         <!-- Поле повтора пароля: id="confirmField". Видно только при регистрации -->
         <label class="admin-field" id="confirmField" for="authPasswordConfirm" hidden>
@@ -58,6 +79,11 @@
           <input id="authPasswordConfirm" type="password" autocomplete="new-password"
                  minlength="6">
         </label>
+
+        <!-- Подсказка стоит рядом с паролем, а не после кнопки -->
+        <p class="admin-hint admin-hint--form">
+          Пароль — не короче 6 символов. Email и пароль хранит Firebase Authentication.
+        </p>
 
         <!-- Сообщения формы: ошибка и успех -->
         <p class="admin-message admin-message--error" id="authError" role="alert"></p>
@@ -68,9 +94,6 @@
                 type="submit">Войти</button>
       </form>
 
-      <p class="admin-hint">
-        Пароль — не короче 6 символов. Email и пароль хранит Firebase Authentication.
-      </p>
     </section>
 
     <!-- ================= КАРТОЧКА ВОШЕДШЕГО ПОЛЬЗОВАТЕЛЯ ================= -->

@@ -69,7 +69,7 @@
 .auth-tabs {
   display: flex;
   gap: 6px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
   padding: 4px;
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -108,7 +108,8 @@
   gap: 6px;
 }
 
-.admin-field span {
+.admin-field > span,
+.admin-field > label {
   color: var(--text-muted);
   font-size: 11.5px;
   letter-spacing: 0.05em;
@@ -118,17 +119,67 @@
 .admin-field input {
   width: 100%;
   padding: 10px 11px;
-  border: 1px solid var(--border);
+  border: 1px solid #444444;
   border-radius: 8px;
-  background: var(--surface-2);
+  background: #2a2a2a;
   color: var(--text);
   font: inherit;
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .admin-field input:focus {
-  outline: 2px solid var(--green);
+  outline: none;
+  border-color: var(--green-bright);
+  box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.15);
+}
+
+/* Поле пароля с кнопкой «глаз» */
+.admin-field__control {
+  position: relative;
+}
+
+.admin-field__control input {
+  padding-right: 44px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.password-toggle:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--green-bright);
   outline-offset: 1px;
-  border-color: transparent;
+}
+
+.password-toggle__hide {
+  display: none;
+}
+
+.password-toggle.is-visible .password-toggle__show {
+  display: none;
+}
+
+.password-toggle.is-visible .password-toggle__hide {
+  display: block;
 }
 
 .auth-form__submit {
@@ -157,9 +208,15 @@
 
 .admin-hint {
   margin: 14px 0 0;
-  color: var(--text-dim);
+  color: #888888;
   font-size: 12.5px;
   line-height: 1.5;
+}
+
+/* Подсказка о пароле стоит сразу под полем */
+.admin-hint--form {
+  margin: -2px 0 0;
+  font-size: 12px;
 }
 
 .account-card__email {

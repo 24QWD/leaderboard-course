@@ -2,17 +2,21 @@
 /* Здесь я храню цвета и размеры в одном месте, чтобы потом быстро менять тему. */
 :root {
   --bg: #121212;
-  --surface: #1b1b1b;
-  --surface-2: #242424;
-  --border: #2c2c2c;
-  --border-soft: #262626;
-  --text: #f3f4f6;
-  --text-muted: #9ca3af;
-  --text-dim: #6b7280;
-  --green: #4ade80;
-  --red: #f87171;
-  --radius: 12px;
+  --surface: #1e1e1e;
+  --surface-2: #2a2a2a;
+  --border: #333333;
+  --border-soft: #2a2a2a;
+  --text: #ffffff;
+  --text-muted: #a0a0a0;
+  --text-dim: #6f6f6f;
+  --green: #2ea043;
+  --green-bright: #3fb950;
+  --red: #f85149;
+  --radius: 8px;
   --page-width: 1180px;
+  --font-ui: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Roboto Mono", ui-monospace, monospace;
+  --transition: 0.2s ease;
 }
 
 *,
@@ -35,7 +39,7 @@ body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  font-family: var(--font-ui);
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -52,7 +56,7 @@ main,
 }
 
 ::selection {
-  background: rgba(74, 222, 128, 0.28);
+  background: rgba(46, 160, 67, 0.3);
   color: #fff;
 }
 
@@ -69,17 +73,49 @@ main,
   letter-spacing: -0.02em;
 }
 
-.page-header__description {
-  max-width: 1000px;
-  margin: 0;
-  color: #c7cbd1;
-  font-size: 15px;
-  line-height: 1.65;
+/* Бейджи с краткой статистикой под заголовком */
+.header-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
 }
 
-.page-header__description strong {
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.badge:hover {
+  border-color: #454545;
+  background: #232323;
+}
+
+.badge strong {
   color: var(--text);
   font-weight: 600;
+}
+
+.badge--gold {
+  border-color: rgba(250, 204, 21, 0.35);
+  background: rgba(250, 204, 21, 0.07);
+}
+
+.badge--gold strong {
+  color: #facc15;
+}
+
+.badge__muted {
+  color: var(--text-muted);
 }
 
 .page-header__meta {
@@ -96,23 +132,90 @@ main,
   gap: 18px;
 }
 
-/* Блок входа: текст пользователя и кнопки «Войти» / «Выйти» */
+/* Блок входа: аватар, ник и компактные кнопки */
 .page-header__auth {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
   padding-top: 6px;
 }
 
-.page-header__auth-text {
+.auth-loading {
   color: var(--text-muted);
-  font-size: 12.5px;
+  font-size: 13px;
+}
+
+.auth-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-user__avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(46, 160, 67, 0.18);
+  color: var(--green-bright);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.auth-user__name {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.auth-user__role {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(46, 160, 67, 0.14);
+  color: var(--green-bright);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Компактная кнопка выхода-иконка */
+.auth-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.auth-icon-button:hover {
+  border-color: #505050;
+  background: #333333;
+  color: var(--text);
+}
+
+.auth-icon-button:focus-visible {
+  outline: 2px solid var(--green-bright);
+  outline-offset: 2px;
+}
+
+.auth-icon-button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .page-header__auth-link {
-  padding: 6px 10px;
-  border: 1px solid #383838;
+  padding: 6px 12px;
+  border: 1px solid #3a3a3a;
   border-radius: 8px;
   background: var(--surface-2);
   color: var(--text);
@@ -120,11 +223,12 @@ main,
   font-size: 12.5px;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 
 .page-header__auth-link:hover {
-  background: #2e2e2e;
-  border-color: #454545;
+  background: #333333;
+  border-color: #505050;
 }
 
 .page-header__auth-link:focus-visible {
@@ -180,18 +284,22 @@ main,
   border: 1px solid var(--green);
   border-radius: 8px;
   background: var(--green);
-  color: #0c1a10;
+  color: #ffffff;
   font: inherit;
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background-color var(--transition), border-color var(--transition), transform var(--transition);
 }
 
 .leaderboard__add:hover {
-  background: #86efac;
-  border-color: #86efac;
+  background: var(--green-bright);
+  border-color: var(--green-bright);
+}
+
+.leaderboard__add:active {
+  transform: translateY(1px);
 }
 
 .leaderboard__add:focus-visible {
@@ -212,12 +320,16 @@ main,
   font: inherit;
   font-size: 12.5px;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background-color var(--transition), border-color var(--transition), transform var(--transition);
 }
 
 .leaderboard__toggle:hover {
-  background: #2e2e2e;
-  border-color: #454545;
+  background: #333333;
+  border-color: #505050;
+}
+
+.leaderboard__toggle:active {
+  transform: translateY(1px);
 }
 
 .leaderboard__toggle:focus-visible {
@@ -261,8 +373,8 @@ main,
 }
 
 .search:focus-within {
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.12);
+  border-color: var(--green-bright);
+  box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.15);
 }
 
 .search__icon {
@@ -285,12 +397,12 @@ main,
 
 /* ================= ТАБЛИЦА ================= */
 .table-wrap {
-  overflow-x: auto;
+  overflow: visible;
 }
 
 .players {
   width: 100%;
-  min-width: 720px;
+  min-width: 780px;
   border-collapse: collapse;
   table-layout: fixed;
   font-variant-numeric: tabular-nums;
@@ -299,6 +411,10 @@ main,
 /* Ширина колонок: ник занимает всё свободное место */
 .col-rank {
   width: 70px;
+}
+
+.col-avatar {
+  width: 56px;
 }
 
 .col-player {
@@ -336,14 +452,21 @@ main,
   padding-top: 4px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border-soft);
+  background: var(--surface);
 }
 
 .players__group-title {
   text-align: left;
 }
 
+/* Шапка прилипает к верху окна при прокрутке таблицы */
 .players__head th {
-  border-bottom: 1px solid #333;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 .players__head .players__rank {
@@ -419,8 +542,7 @@ main,
 }
 
 .players__row td {
-  height: 54px;
-  padding: 8px 12px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border-soft);
   vertical-align: middle;
 }
@@ -453,7 +575,8 @@ main,
 .players__change {
   display: block;
   margin-top: 2px;
-  font-size: 10.5px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
   font-weight: 600;
   line-height: 1;
 }
@@ -466,6 +589,29 @@ main,
   color: var(--red);
 }
 
+/* Колонка «Аватар»: круглая заглушка с первой буквой ника */
+.players__avatar-head {
+  width: 56px;
+}
+
+.players__avatar-cell {
+  padding-right: 0 !important;
+}
+
+.players__avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(46, 160, 67, 0.16);
+  color: var(--green-bright);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
 /* Ник слева, остальные цифры справа */
 .players__player {
   text-align: left;
@@ -476,9 +622,18 @@ main,
   font-weight: 500;
 }
 
+/* Цифры — моноширинным шрифтом, чтобы колонки не «прыгали» */
+.players__place,
+.players__elo,
+.players__matches,
+.players__winrate,
+.players__rating {
+  font-family: var(--font-mono);
+}
+
 .players__elo {
   color: #fff;
-  font-weight: 700;
+  font-weight: 600;
   text-align: right;
 }
 
@@ -488,9 +643,31 @@ main,
 }
 
 .players__winrate {
-  color: var(--green);
+  color: var(--green-bright);
   font-weight: 600;
   text-align: right;
+}
+
+.players__winrate-value {
+  display: block;
+}
+
+/* Тонкая полоска прогресса под процентом побед */
+.players__winrate-bar {
+  display: block;
+  width: 64px;
+  height: 3px;
+  margin: 4px 0 0 auto;
+  border-radius: 999px;
+  background: #333333;
+  overflow: hidden;
+}
+
+.players__winrate-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--green-bright);
 }
 
 .players__rating {
@@ -593,17 +770,18 @@ main,
 .dialog__field input {
   width: 100%;
   padding: 9px 11px;
-  border: 1px solid var(--border);
+  border: 1px solid #444444;
   border-radius: 8px;
   background: var(--surface-2);
   color: var(--text);
   font: inherit;
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .dialog__field input:focus {
-  outline: 2px solid var(--green);
-  outline-offset: 1px;
-  border-color: transparent;
+  outline: none;
+  border-color: var(--green-bright);
+  box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.15);
 }
 
 .dialog__error {
@@ -629,6 +807,11 @@ main,
   font: inherit;
   font-size: 13px;
   cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .button:focus-visible {
@@ -648,13 +831,13 @@ main,
 .button--primary {
   border-color: var(--green);
   background: var(--green);
-  color: #0c1a10;
+  color: #ffffff;
   font-weight: 600;
 }
 
 .button--primary:hover {
-  background: #86efac;
-  border-color: #86efac;
+  background: var(--green-bright);
+  border-color: var(--green-bright);
 }
 
 .button--ghost {
@@ -662,7 +845,7 @@ main,
 }
 
 .button--ghost:hover {
-  background: var(--surface-2);
+  background: #333333;
 }
 
 .button--danger {
@@ -677,6 +860,13 @@ main,
 }
 
 /* ================= АДАПТИВНОСТЬ ================= */
+@media (max-width: 900px) {
+  /* На узких экранах таблица прокручивается по горизонтали */
+  .table-wrap {
+    overflow-x: auto;
+  }
+}
+
 @media (max-width: 760px) {
   .page-header,
   main,
@@ -725,6 +915,10 @@ main,
 
   .page-header__description {
     font-size: 14px;
+  }
+
+  .badge {
+    font-size: 12px;
   }
 
   .leaderboard__count {

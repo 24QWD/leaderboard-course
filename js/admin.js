@@ -7,10 +7,10 @@ const authCard = document.querySelector('#authCard');
 const accountCard = document.querySelector('#accountCard');
 const usersSection = document.querySelector('#usersSection');
 const authForm = document.querySelector('#authForm');
-const authTitle = document.querySelector('#authTitle');
 const authEmail = document.querySelector('#authEmail');
 const authPassword = document.querySelector('#authPassword');
 const authPasswordConfirm = document.querySelector('#authPasswordConfirm');
+const passwordToggle = document.querySelector('#togglePassword');
 const confirmField = document.querySelector('#confirmField');
 const authError = document.querySelector('#authError');
 const authSuccess = document.querySelector('#authSuccess');
@@ -40,10 +40,15 @@ function setAuthMode(mode) {
   });
 
   const isRegister = mode === 'register';
-  authTitle.textContent = isRegister ? 'Регистрация' : 'Вход';
   confirmField.hidden = !isRegister;
   authPassword.autocomplete = isRegister ? 'new-password' : 'current-password';
   authSubmit.textContent = isRegister ? 'Зарегистрироваться' : 'Войти';
+
+  // При смене вкладки пароль снова скрыт.
+  authPassword.type = 'password';
+  passwordToggle.classList.remove('is-visible');
+  passwordToggle.setAttribute('aria-pressed', 'false');
+  passwordToggle.setAttribute('aria-label', 'Показать пароль');
 }
 
 // Перевожу коды ошибок Firebase на понятный русский текст.
@@ -254,6 +259,17 @@ authForm.addEventListener('submit', async (event) => {
 // Вкладки переключают режим формы.
 authTabs.forEach((tab) => {
   tab.addEventListener('click', () => setAuthMode(tab.dataset.mode));
+});
+
+// Кнопка «глаз» переключает видимость пароля.
+passwordToggle.addEventListener('click', () => {
+  const isVisible = authPassword.type === 'text';
+
+  authPassword.type = isVisible ? 'password' : 'text';
+  passwordToggle.classList.toggle('is-visible', !isVisible);
+  passwordToggle.setAttribute('aria-pressed', String(!isVisible));
+  passwordToggle.setAttribute('aria-label', isVisible ? 'Показать пароль' : 'Скрыть пароль');
+  authPassword.focus();
 });
 
 // Кнопка «Выйти» завершает сеанс.

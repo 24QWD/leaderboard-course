@@ -110,11 +110,11 @@ function createPlayerRow(player) {
 
   if (player.change > 0) {
     changeSpan.classList.add('players__change--up');
-    changeSpan.textContent = `↑${player.change}`;
+    changeSpan.textContent = `▲${player.change}`;
     changeSpan.title = `Изменение позиции: +${player.change}`;
   } else if (player.change < 0) {
     changeSpan.classList.add('players__change--down');
-    changeSpan.textContent = `↓${Math.abs(player.change)}`;
+    changeSpan.textContent = `▼${Math.abs(player.change)}`;
     changeSpan.title = `Изменение позиции: ${player.change}`;
   } else {
     changeSpan.textContent = '±0';
@@ -123,7 +123,23 @@ function createPlayerRow(player) {
 
   rankCell.append(placeSpan, changeSpan);
 
-  // Колонка «Игрок»: только ник, без аватара и флага.
+  // Колонка «Аватар»: круглая заглушка с первой буквой ника.
+  // Оттенок считается из ника, поэтому у игрока всегда один и тот же цвет.
+  const avatarCell = document.createElement('td');
+  avatarCell.className = 'players__avatar-cell';
+
+  const avatar = document.createElement('span');
+  avatar.className = 'players__avatar';
+  avatar.textContent = player.nickname.charAt(0).toUpperCase();
+
+  const hue = [...player.nickname]
+    .reduce((sum, char) => sum + char.charCodeAt(0), 0) % 360;
+  avatar.style.background = `hsl(${hue} 32% 20%)`;
+  avatar.style.color = `hsl(${hue} 70% 68%)`;
+
+  avatarCell.append(avatar);
+
+  // Колонка «Игрок»: ник без флага.
   const playerCell = document.createElement('td');
   playerCell.className = 'players__player';
 
@@ -143,10 +159,24 @@ function createPlayerRow(player) {
   matchesCell.className = 'players__matches';
   matchesCell.textContent = formatNumber(player.matches);
 
-  // Колонка «Винрейт».
+  // Колонка «Винрейт»: процент и тонкая полоска прогресса.
   const winrateCell = document.createElement('td');
   winrateCell.className = 'players__winrate';
-  winrateCell.textContent = `${player.winrate}%`;
+
+  const winrateValue = document.createElement('span');
+  winrateValue.className = 'players__winrate-value';
+  winrateValue.textContent = `${player.winrate}%`;
+
+  const winrateBar = document.createElement('span');
+  winrateBar.className = 'players__winrate-bar';
+  winrateBar.setAttribute('aria-hidden', 'true');
+
+  const winrateFill = document.createElement('span');
+  winrateFill.className = 'players__winrate-fill';
+  winrateFill.style.width = `${Math.max(0, Math.min(100, player.winrate))}%`;
+
+  winrateBar.append(winrateFill);
+  winrateCell.append(winrateValue, winrateBar);
 
   // Колонка «Рейтинг».
   const ratingCell = document.createElement('td');
@@ -155,6 +185,7 @@ function createPlayerRow(player) {
 
   row.append(
     rankCell,
+    avatarCell,
     playerCell,
     eloCell,
     matchesCell,
@@ -601,7 +632,11 @@ async function initFirestore() {
 // ================= ВХОД И ПРАВА АДМИНИСТРАТОРА =================
 // Ссылка «Войти» ведёт на admin.html. Кнопка «Выйти» завершает сеанс Firebase.
 // Кнопка «Добавить игрока» и редактирование по клику видны только роли admin.
+const authLoading = document.querySelector('#authLoading');
+const authUser = document.querySelector('#authUser');
+const authAvatar = document.querySelector('#authAvatar');
 const authText = document.querySelector('#authText');
+const authRole = document.querySelector('#authRole');
 const authLink = document.querySelector('#authLink');
 const authLogout = document.querySelector('#authLogout');
 
@@ -617,18 +652,28 @@ function updateAuthUI() {
   }
 
   if (!state || !state.ready) {
-    authText.textContent = 'Проверка входа…';
+    authLoading.hidden = false;
+    authUser.hidden = true;
     authLink.hidden = true;
     authLogout.hidden = true;
     return;
   }
 
+  authLoading.hidden = true;
+
   if (state.user) {
-    authText.textContent = `${state.user.email} · ${admin ? 'админ' : 'пользователь'}`;
+    // Ник беру из displayName, а если его нет — из части email до @.
+    const nickname = state.user.displayName || state.user.email.split('@')[0];
+
+    authAvatar.textContent = nickname.charAt(0).toUpperCase();
+    authText.textContent = nickname;
+    authRole.textContent = admin ? 'админ' : '';
+    authRole.hidden = !admin;
+    authUser.hidden = false;
     authLink.hidden = true;
     authLogout.hidden = false;
   } else {
-    authText.textContent = 'Гость';
+    authUser.hidden = true;
     authLink.hidden = false;
     authLogout.hidden = true;
   }
